@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de despiece de tela</title>
+<meta name="claude:search" content="Calculadora de corte de tela que busca el despiece más corto posible en un rollo de ancho dado y dice cuántos metros lineales comprar. Los datos del rollo, márgenes y piezas se ingresan a la izquierda; a la derecha se ve un bosquejo a escala del rollo como cilindro con la tela desenrollada y las piezas acomodadas, y al final el total grande. Similar a un optimizador de corte, nesting o cut list para costura y tapicería.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0d0d);--ink:light-dark(#0d0d0d,#f2f2f2);--mute:light-dark(#5c5c5c,#a3a3a3);--line:light-dark(#dcdcdc,#2e2e2e);--field:light-dark(#b8f5d0,#0d0d0d);--fieldInk:light-dark(#0d0d0d,#b8f5d0);--fab:light-dark(#e9ece9,#1f2321);--inp:light-dark(#fff,#161616);--panel:light-dark(#f6f6f5,#141414)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,3vw,32px)}
+input,select,button{font:inherit;font-size:16px;color:inherit}
+input,select{background:var(--inp);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px;width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid #2bb673;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<nav id="hubnav" style="display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;justify-content:space-between;max-width:1240px;margin:0 auto;padding:10px clamp(16px,3vw,32px);font:500 14px/1.4 system-ui,sans-serif;border-bottom:1px solid rgba(127,127,127,.3)"><a href="../" style="color:inherit;text-decoration:none;min-height:32px;display:inline-flex;align-items:center">← Todas las herramientas</a><a href="../pintura/" style="color:inherit;min-height:32px;display:inline-flex;align-items:center">Ir a Pintura del apartamento →</a></nav>
+
+
+<style>
+header{padding:28px 0 18px}
+header h1{font-size:clamp(28px,4vw,40px)}
+header p{margin:6px 0 0;color:var(--mute);max-width:70ch}
+</style>
+<header class="wrap">
+  <h1>Calculadora de despiece de tela</h1>
+  <p>Ingresa a la izquierda el rollo y las piezas. La calculadora busca el acomodo que menos largo de rollo consume, lo dibuja a la derecha y, al final del panel, te dice cuántos metros lineales pedir.</p>
+</header>
+
+<style>
+.main{display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start;padding-bottom:32px}
+.side{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:22px}
+.side h2{font-size:20px;margin-bottom:10px}
+.fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.fields .full{grid-column:1/-1}
+label.f{display:grid;gap:4px;font-size:14px;font-weight:500;align-content:end}
+.wu{display:grid;gap:4px;font-size:14px;font-weight:500}
+.wrow{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:8px}
+label.f span.h{font-weight:400;color:var(--mute);font-size:13px}
+.tog{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;cursor:pointer}
+.tog input{width:22px;height:22px;min-height:0;accent-color:#0d0d0d}
+.pc{display:grid;grid-template-columns:22px minmax(0,1fr) 44px;gap:8px 10px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.pc:first-child{border-top:0;padding-top:0}
+.sw{width:22px;height:22px;border-radius:5px;border:1px solid #0d0d0d}
+.pg{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 64px;gap:8px;align-items:end}
+.pg label{display:grid;gap:2px;font-size:12px;color:var(--mute)}
+.pg .fix{justify-items:center}
+.pg .fix input{width:22px;height:22px;min-height:0;margin:11px 0;accent-color:#0d0d0d}
+.del{background:none;border:1px solid var(--line);border-radius:8px;width:44px;height:44px;cursor:pointer;font-size:20px;line-height:1}
+.del:hover{border-color:var(--ink)}
+.btns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:12px}
+.btn{background:var(--ink);color:var(--bg);border:0;border-radius:8px;padding:10px 16px;min-height:44px;cursor:pointer;font-weight:600}
+.btn.alt{background:none;color:var(--ink);border:1px solid var(--ink)}
+.note{font-size:13px;color:var(--mute);margin:0}
+.view{position:sticky;top:16px;display:grid;gap:8px}
+.view .scroll{overflow:auto;max-height:calc(100vh - 80px)}
+.leg{list-style:none;margin:4px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.leg li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:4px 10px;align-items:start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:14px}
+.leg b{font-weight:600}
+.leg .d{grid-column:2;color:var(--mute);font-size:13px}
+.res{background:var(--field);color:var(--fieldInk);border:1px solid var(--ink);border-radius:12px;padding:20px;margin-top:2px}
+.res .lbl{font-size:15px;font-weight:600;margin-bottom:4px}
+.res .big{font-size:clamp(56px,7vw,84px)}
+.res .big small{font-size:.38em;margin-left:6px}
+.res .big .cm{display:block;font-size:.32em;font-weight:500;margin-top:6px}
+.res .sub{font-size:14px;margin-top:8px}
+.res .warn{font-size:14px;font-weight:600;margin-top:6px}
+.lt{display:flex;align-items:center;gap:6px}
+.q{position:relative;flex:none;width:20px;height:20px;padding:0;border-radius:50%;border:1.5px solid currentColor;background:none;color:var(--mute);font:600 12px/1 Inter,sans-serif;cursor:help;display:inline-grid;place-items:center}
+
+.q::after{content:"";position:absolute;inset:-12px}
+.q:hover,.q[aria-expanded=true]{color:var(--ink)}
+.res .q{color:inherit}
+#tip{white-space:pre-line;position:fixed;z-index:50;max-width:min(300px,calc(100vw - 24px));background:#0d0d0d;color:#fff;font-size:14px;line-height:1.45;font-weight:400;padding:10px 12px;border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,.25);pointer-events:none;opacity:0;transition:opacity .12s}
+#tip.on{opacity:1}
+:root[data-theme=dark] #tip{background:#f2f2f2;color:#0d0d0d}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #tip{background:#f2f2f2;color:#0d0d0d}}
+.view .cap{font-size:13px;color:var(--mute)}
+svg text{font-family:Inter,sans-serif}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}.view{position:static}.view .scroll{max-height:none}}
+</style>
+<main class="wrap main">
+  <aside class="side">
+    <div>
+      <h2>Rollo y márgenes</h2>
+      <div class="fields">
+        <div class="f full wu"><span class="lt"><label for="W">Ancho del rollo</label><button class="q" type="button" data-t="W" aria-label="Ayuda: ancho del rollo">?</button></span><div class="wrow"><input id="W" type="number" step="any" min="0" inputmode="decimal"><select id="unit" aria-label="Unidad del ancho del rollo"><option value="m">m</option><option value="cm">cm</option></select></div></div>
+        <label class="f"><span class="lt">Orillo por lado (cm)<button class="q" type="button" data-t="orillo" aria-label="Ayuda: orillo">?</button></span><input id="orillo" type="number" step="0.1" min="0" inputmode="decimal"></label>
+        <label class="f"><span class="lt">Costura por lado (cm)<button class="q" type="button" data-t="seam" aria-label="Ayuda: margen de costura">?</button></span><input id="seam" type="number" step="0.1" min="0" inputmode="decimal"></label>
+        <label class="f"><span class="lt">Separación cortes (cm)<button class="q" type="button" data-t="gap" aria-label="Ayuda: separación entre cortes">?</button></span><input id="gap" type="number" step="0.1" min="0" inputmode="decimal"></label>
+        <label class="f"><span class="lt">Redondear compra a<button class="q" type="button" data-t="step" aria-label="Ayuda: redondeo de la compra">?</button></span>
+          <select id="step">
+            <option value="0">Sin redondeo</option>
+            <option value="0.05">0,05 m</option>
+            <option value="0.1">0,10 m</option>
+            <option value="0.25">0,25 m</option>
+            <option value="0.5">0,50 m</option>
+            <option value="1">1 m</option>
+          </select>
+        </label>
+        <div class="lt full"><label class="tog"><input id="rot" type="checkbox"> Permitir rotar piezas 90°</label><button class="q" type="button" data-t="rot" aria-label="Ayuda: rotación de piezas">?</button></div>
+      </div>
+    </div>
+    <div>
+      <h2 class="lt">Piezas requeridas<button class="q" type="button" data-t="pieces" aria-label="Ayuda: piezas requeridas">?</button></h2>
+      <div id="plist"></div>
+      <div class="btns">
+        <button class="btn" id="add" type="button">Agregar pieza</button>
+        <button class="btn alt" id="ex" type="button">Cargar ejemplo</button>
+      </div>
+    </div>
+    <section class="res" aria-live="polite">
+      <div class="lbl lt">Metros lineales a comprar<button class="q" type="button" data-t="buy" aria-label="Ayuda: metros a comprar">?</button></div>
+      <div class="big" id="buy">–</div>
+      <div class="sub" id="exact"></div>
+      <div class="warn" id="warn"></div>
+    </section>
+  </aside>
+  <div class="view">
+    <div class="scroll" id="sk"></div>
+    <ul class="leg" id="leg"></ul>
+    <div class="cap">Bosquejo a escala: el rollo arriba, la tela desenrollada hacia abajo con el despiece propuesto. Cada pieza muestra ancho × largo en cm tal como quedó acomodada (↻ = rotada). La línea roja marca dónde se corta la compra.</div>
+  </div>
+</main>
+
+
+<div id="tip" role="tooltip"></div>
+<script>
+{
+const PAL=['#b8f5d0','#ffd6a5','#cdb4ff','#a0d8ff','#ffadad','#fdffb6','#c7c7c7','#9bf6ff','#f1c0e8','#caffbf'];
+const EX={W:1.5,unit:'m',orillo:0,seam:0,gap:0,rot:true,step:'0.1',pieces:[{name:'Pieza A',a:10,b:30,q:10,fix:false},{name:'Pieza B',a:20,b:10,q:10,fix:false},{name:'Pieza C',a:20,b:20,q:2,fix:false}]};
+let S;
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isFinite(n)?n:0};
+const fmt=(n,d=2)=>{const r=Math.round(n*10**d)/10**d,k=Number.isInteger(r)?0:d;return r.toLocaleString('es-CO',{minimumFractionDigits:k,maximumFractionDigits:k})};
+
+function save(){try{localStorage.setItem('despiece-tela',JSON.stringify(S))}catch(e){}}
+function syncTop(){if(S.unit!=='cm')S.unit='m';$('unit').value=S.unit;$('W').value=S.W;$('orillo').value=S.orillo;$('seam').value=S.seam;$('gap').value=S.gap;$('rot').checked=S.rot;$('step').value=S.step}
+
+function renderList(){
+  $('plist').innerHTML=S.pieces.map((p,i)=>`<div class="pc" data-i="${i}">
+    <span class="sw" style="background:${PAL[i%PAL.length]}"></span>
+    <input data-k="name" id="p${i}n" value="${esc(p.name)}" aria-label="Nombre de la pieza (editable)" placeholder="Nombre de la pieza">
+    <button class="del" type="button" aria-label="Eliminar pieza" title="Eliminar">×</button>
+    <div class="pg">
+      <label>Ancho ↔ (cm)<input data-k="a" id="p${i}a" type="number" step="0.1" min="0" inputmode="decimal" value="${esc(p.a)}"></label>
+      <label>Largo ↕ (cm)<input data-k="b" id="p${i}b" type="number" step="0.1" min="0" inputmode="decimal" value="${esc(p.b)}"></label>
+      <label>Cantidad<input data-k="q" id="p${i}q" type="number" step="1" min="0" inputmode="numeric" value="${esc(p.q)}"></label>
+      <label class="fix">Hilo fijo<input data-k="fix" id="p${i}f" type="checkbox" ${p.fix?'checked':''}></label>
+    </div>
+  </div>`).join('');
+}
+
+/* ---------- Empaquetado MaxRects en franja de ancho fijo ---------- */
+const EPS=1e-7;
+function packOnce(items,W,heur){
+  let free=[{x:0,y:0,w:W,h:1e12}];const out=[];let L=0;
+  for(const it of items){
+    let best=null;
+    for(const f of free){
+      for(const o of it.opts){
+        const w=o[0],h=o[1];
+        if(w<=f.w+EPS&&h<=f.h+EPS){
+          const s1=heur?f.y:f.y+h, s2=heur?f.w-w:f.x;
+          if(!best||s1<best.s1-EPS||(Math.abs(s1-best.s1)<=EPS&&s2<best.s2-EPS))best={s1,s2,x:f.x,y:f.y,w,h};
+        }
+      }
+    }
+    if(!best)return null;
+    const r={x:best.x,y:best.y,w:best.w,h:best.h};
+    out.push({...r,t:it.t,rot:best.w!==it.opts[0][0]||best.h!==it.opts[0][1]?it.r0^1:it.r0});
+    if(r.y+r.h>L)L=r.y+r.h;
+    const keep=[],nw=[];
+    for(const f of free){
+      if(r.x>=f.x+f.w-EPS||r.x+r.w<=f.x+EPS||r.y>=f.y+f.h-EPS||r.y+r.h<=f.y+EPS){keep.push(f);continue}
+      if(r.x>f.x+EPS)nw.push({x:f.x,y:f.y,w:r.x-f.x,h:f.h});
+      if(r.x+r.w<f.x+f.w-EPS)nw.push({x:r.x+r.w,y:f.y,w:f.x+f.w-r.x-r.w,h:f.h});
+      if(r.y>f.y+EPS)nw.push({x:f.x,y:f.y,w:f.w,h:r.y-f.y});
+      if(r.y+r.h<f.y+f.h-EPS)nw.push({x:f.x,y:r.y+r.h,w:f.w,h:f.y+f.h-r.y-r.h});
+    }
+    const inside=(a,b)=>a.x>=b.x-EPS&&a.y>=b.y-EPS&&a.x+a.w<=b.x+b.w+EPS&&a.y+a.h<=b.y+b.h+EPS;
+    const nk=nw.filter((a,i)=>!keep.some(b=>inside(a,b))&&!nw.some((b,j)=>j!==i&&inside(a,b)&&!(inside(b,a)&&j>i)));
+    free=keep.filter(b=>!nk.some(a=>inside(b,a))).concat(nk);
+  }
+  return {L,out};
+}
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+
+function optimize(types,W,rotOK){
+  // types: [{a,b,q,fix}] in inflated units; item orientation 0 = (a across, b along)
+  const base=[];
+  types.forEach((p,t)=>{for(let k=0;k<p.q;k++)base.push({t,a:p.a,b:p.b,can:rotOK&&!p.fix&&Math.abs(p.a-p.b)>EPS})});
+  const n=base.length;
+  const mk=(list,modes)=>list.map((it,i)=>{
+    const o0=[it.a,it.b],o1=[it.b,it.a];
+    let m=it.can?modes[i]:1, opts;
+    const fit0=o0[0]<=W+EPS, fit1=it.can&&o1[0]<=W+EPS;
+    if(m===0)opts=[o0,o1];else if(m===1)opts=[o0];else opts=[o1];
+    opts=opts.filter(o=>o[0]<=W+EPS);
+    if(!opts.length)opts=fit0?[o0]:fit1?[o1]:[o0];
+    return {t:it.t,opts,r0:opts[0]===o1?1:0};
+  });
+  const sorts=[
+    (x,y)=>y.a*y.b-x.a*x.b,
+    (x,y)=>Math.max(y.a,y.b)-Math.max(x.a,x.b)||y.a*y.b-x.a*x.b,
+    (x,y)=>y.b-x.b||y.a-x.a,
+    (x,y)=>y.a-x.a||y.b-x.b,
+    (x,y)=>(y.a+y.b)-(x.a+x.b),
+    (x,y)=>Math.min(y.a,y.b)-Math.min(x.a,x.b)
+  ];
+  let best=null;
+  const tryRun=(list,modes,h)=>{const r=packOnce(mk(list,modes),W,h);if(r&&(!best||r.L<best.L-EPS))best={...r,list:list.slice(),modes:modes.slice(),h};return r};
+  for(const s of sorts){const list=base.slice().sort(s);for(const mv of [0,1,2])for(const h of [0,1])tryRun(list,new Array(n).fill(mv),h)}
+  // búsqueda local con presupuesto de tiempo
+  const lb=lowerBound(types,W,rotOK);
+  const t0=performance.now(), budget=n>250?250:500;
+  if(best&&n>1){
+    let cur={list:best.list.slice(),modes:best.modes.slice(),h:best.h,L:best.L};
+    while(performance.now()-t0<budget&&best.L>lb+EPS){
+      const list=cur.list.slice(),modes=cur.modes.slice();
+      const k=1+(Math.random()*3|0);
+      for(let s=0;s<k;s++){
+        const r=Math.random();
+        if(r<0.6){const i=Math.random()*n|0,j=Math.random()*n|0;[list[i],list[j]]=[list[j],list[i]];[modes[i],modes[j]]=[modes[j],modes[i]]}
+        else{const i=Math.random()*n|0;modes[i]=Math.random()*3|0}
+      }
+      const h=Math.random()<0.85?cur.h:1-cur.h;
+      const r=tryRun(list,modes,h);
+      if(r&&r.L<=cur.L+EPS)cur={list,modes,h,L:r.L};
+      else if(Math.random()<0.02){cur={list:best.list.slice(),modes:best.modes.slice(),h:best.h,L:best.L}}
+    }
+  }
+  return best?{...best,lb}:null;
+}
+
+function lowerBound(types,W,rotOK){
+  let area=0,mx=0;
+  for(const p of types){if(!p.q)continue;area+=p.a*p.b*p.q;
+    const c=rotOK&&!p.fix?[[p.a,p.b],[p.b,p.a]].filter(o=>o[0]<=W+EPS):[[p.a,p.b]];
+    const m=Math.min(...c.map(o=>o[1]));if(isFinite(m)&&m>mx)mx=m}
+  return Math.max(area/W,mx);
+}
+
+/* ---------- Cálculo y dibujo ---------- */
+let timer;
+function schedule(){clearTimeout(timer);timer=setTimeout(compute,250)}
+
+function fail(msg){$('leg').innerHTML='';$('buy').innerHTML='–';$('exact').textContent='';$('warn').textContent=msg}
+
+function compute(){
+  save();
+  const Wcm=num(S.W)*(S.unit==='cm'?1:100), orl=Math.max(0,num(S.orillo)), seam=Math.max(0,num(S.seam)), gap=Math.max(0,num(S.gap));
+  const Wu=Wcm-2*orl;
+  $('warn').textContent='';
+  const cut=S.pieces.map(p=>({name:p.name,a:num(p.a)+2*seam,b:num(p.b)+2*seam,fa:num(p.a),fb:num(p.b),q:Math.max(0,Math.round(num(p.q))),fix:!!p.fix}));
+  const valid=cut.filter(p=>p.fa>0&&p.fb>0&&p.q>0);
+  if(Wcm<=0||Wu<=0){fail('El ancho útil del rollo es cero: revisa el ancho y el orillo.');$('sk').innerHTML='';return}
+  if(!valid.length){$('buy').innerHTML='0 <small>m</small>';$('exact').textContent='Agrega piezas con medidas y cantidad.';$('leg').innerHTML='';drawSketch(Wcm,orl,0,0,[],cut,seam);return}
+  const total=valid.reduce((s,p)=>s+p.q,0);
+  if(total>800){fail('Demasiadas piezas para calcular en el navegador (máximo 800).');return}
+  const tooWide=valid.filter(p=>p.a>Wu+1e-6&&(!(S.rot&&!p.fix)||p.b>Wu+1e-6));
+  if(tooWide.length){fail('No cabe en el ancho útil ('+fmt(Wu,1)+' cm): '+tooWide.map(p=>p.name||'sin nombre').join(', ')+(S.rot?'.':'. Prueba permitir la rotación.'));drawSketch(Wcm,orl,0,0,[],cut,seam);return}
+  const types=cut.map(p=>({a:p.a+gap,b:p.b+gap,q:(p.fa>0&&p.fb>0)?p.q:0,fix:p.fix}));
+  const res=optimize(types,Wu+gap,S.rot);
+  if(!res){fail('No se encontró un acomodo.');return}
+  const L=Math.max(0,res.L-gap);
+  const step=num(S.step);
+  const m=L/100, buy=step>0?Math.ceil(m/step-1e-9)*step:m;
+  $('buy').innerHTML=esc((+buy.toFixed(2)).toLocaleString('es-CO',{maximumFractionDigits:2}))+' <small>m</small> <span class="cm">('+esc(fmt(buy*100,1))+' cm)</span>';
+  const opt=res.L<=res.lb+1e-6;
+  $('exact').textContent=`Rollo de ${fmt(Wcm/100,2)} m de ancho. Largo exacto del despiece: ${fmt(L,1)} cm para ${total} pieza${total===1?'':'s'}.`+(opt?' Este acomodo alcanza el mínimo teórico.':'');
+  const placed=res.out.map(r=>({x:r.x,y:r.y,w:r.w-gap,h:r.h-gap,t:r.t,rot:r.rot}));
+  drawSketch(Wcm,orl,L,buy*100,placed,cut,seam);
+  drawLegend(cut,placed,seam);
+}
+
+function drawLegend(cut,placed,seam){
+  $('leg').innerHTML=cut.map((p,t)=>{
+    if(!(p.fa>0&&p.fb>0&&p.q>0))return '';
+    const nr=placed.filter(r=>r.t===t&&r.rot).length;
+    return `<li><span class="sw" style="background:${PAL[t%PAL.length]}"></span><span><b>${esc(p.name||'Pieza')}</b> · ${p.q} ud.<br>Ancho ${esc(fmt(p.fa,1))} cm × Largo ${esc(fmt(p.fb,1))} cm</span>`+
+      `<span class="d">${seam>0?`Corte con costura: ${esc(fmt(p.a,1))} × ${esc(fmt(p.b,1))} cm. `:''}${nr?`${nr} rotada${nr>1?'s':''} ↻ en el dibujo.`:'Sin rotar.'}</span></li>`;
+  }).join('');
+}
+
+function drawSketch(Wcm,orl,L,Lbuy,placed,cut,seam){
+  const box=$('sk');
+  const avail=Math.max(280,box.clientWidth||600);
+  const R=Math.max(14,Math.min(30,avail*0.05)), rx=R*0.38;
+  const padL=60,padR=rx+14,cy=42+R;
+  const y0=cy+R;
+  const endSolid=Math.max(Lbuy,L);
+  const span=Math.max(endSolid,10)*1.12+5;
+  const s=Math.min((avail-padL-padR)/Wcm,Math.max(0.6,(900-y0)/span));
+  const X=v=>padL+v*s, Y=v=>y0+v*s;
+  const Wd=avail, Hd=Y(span)+24;
+  const x0=X(0),x1=X(Wcm);
+  let g=`<defs>
+  <linearGradient id="cyl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#aab3ad"/><stop offset=".3" stop-color="#f1f4f1"/><stop offset=".55" stop-color="#d4dad6"/><stop offset="1" stop-color="#7f8883"/></linearGradient>
+  <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--fab)" stop-opacity="1"/><stop offset="1" stop-color="var(--fab)" stop-opacity="0"/></linearGradient>
+  <pattern id="hat" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="currentColor" stroke-opacity=".28" stroke-width="2"/></pattern></defs>`;
+  // cota del ancho
+  g+=`<line x1="${x0}" y1="16" x2="${x1}" y2="16" stroke="currentColor"/><line x1="${x0}" y1="10" x2="${x0}" y2="22" stroke="currentColor"/><line x1="${x1}" y1="10" x2="${x1}" y2="22" stroke="currentColor"/>`;
+  g+=`<text x="${(x0+x1)/2}" y="20" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor" stroke="var(--bg)" stroke-width="6" paint-order="stroke">ancho ${esc(fmt(Wcm/100,2))} m (${esc(fmt(Wcm,1))} cm)</text>`;
+  // tela desenrollada
+  g+=`<rect x="${x0}" y="${y0}" width="${Wcm*s}" height="${endSolid*s}" fill="var(--fab)"/>`;
+  g+=`<rect x="${x0}" y="${Y(endSolid)}" width="${Wcm*s}" height="${(span-endSolid)*s}" fill="url(#fade)"/>`;
+  g+=`<line x1="${x0}" y1="${y0}" x2="${x0}" y2="${Y(span)}" stroke="currentColor" stroke-opacity=".45"/><line x1="${x1}" y1="${y0}" x2="${x1}" y2="${Y(span)}" stroke="currentColor" stroke-opacity=".45"/>`;
+  if(orl>0)g+=`<rect x="${x0}" y="${y0}" width="${orl*s}" height="${span*s}" fill="url(#hat)"/><rect x="${X(Wcm-orl)}" y="${y0}" width="${orl*s}" height="${span*s}" fill="url(#hat)"/>`;
+  // cilindro del rollo
+  g+=`<ellipse cx="${x0}" cy="${cy}" rx="${rx}" ry="${R}" fill="url(#cyl)" stroke="#5b625e"/>`;
+  g+=`<rect x="${x0}" y="${cy-R}" width="${x1-x0}" height="${2*R}" fill="url(#cyl)"/>`;
+  g+=`<line x1="${x0}" y1="${cy-R}" x2="${x1}" y2="${cy-R}" stroke="#5b625e"/><line x1="${x0}" y1="${cy+R}" x2="${x1}" y2="${cy+R}" stroke="#5b625e"/>`;
+  g+=`<ellipse cx="${x1}" cy="${cy}" rx="${rx}" ry="${R}" fill="#e3e7e4" stroke="#5b625e"/>`;
+  for(const k of [.78,.58])g+=`<ellipse cx="${x1}" cy="${cy}" rx="${rx*k}" ry="${R*k}" fill="none" stroke="#5b625e" stroke-opacity=".45"/>`;
+  g+=`<ellipse cx="${x1}" cy="${cy}" rx="${rx*.36}" ry="${R*.36}" fill="#b48a5a" stroke="#5b625e"/><ellipse cx="${x1}" cy="${cy}" rx="${rx*.2}" ry="${R*.2}" fill="#3a2f25"/>`;
+  // regla vertical (largo)
+  const stepT=[5,10,20,25,50,100,200,500].find(v=>v*s>=34)||1000;
+  for(let v=0;v<=span-1e-9;v+=stepT){g+=`<line x1="${x0-8}" y1="${Y(v)}" x2="${x0-2}" y2="${Y(v)}" stroke="currentColor" stroke-opacity=".55"/><text x="${x0-11}" y="${Y(v)+4}" font-size="11" text-anchor="end" fill="currentColor" fill-opacity=".7">${v>=100?fmt(v/100,v%100?1:0)+' m':v+' cm'}</text>`}
+  // piezas
+  for(const r of placed){
+    const x=X(orl+r.x),y=Y(r.y),w=r.w*s,h=r.h*s,c=PAL[r.t%PAL.length],p=cut[r.t];
+    g+=`<g><title>${esc(p.name||'Pieza')}: ${fmt(p.fa,1)} × ${fmt(p.fb,1)} cm${r.rot?' (rotada)':''}</title><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}" stroke="#0d0d0d"/>`;
+    if(seam>0&&seam*s>=1.5)g+=`<rect x="${x+seam*s}" y="${y+seam*s}" width="${Math.max(0,w-2*seam*s)}" height="${Math.max(0,h-2*seam*s)}" fill="none" stroke="#0d0d0d" stroke-opacity=".55" stroke-dasharray="3 2"/>`;
+    const lbl=(p.name||'').slice(0,14)+(r.rot?' ↻':'');
+    const dim=r.rot?`${fmt(p.fb,1)} × ${fmt(p.fa,1)}`:`${fmt(p.fa,1)} × ${fmt(p.fb,1)}`;
+    const fs=Math.max(9,Math.min(12,h/2.6));
+    const okN=w>=lbl.length*fs*0.6+6, okD=w>=dim.length*fs*0.56+6;
+    if(h>=2*fs+8&&okN&&okD)g+=`<text x="${x+w/2}" y="${y+h/2-2}" font-size="${fs}" text-anchor="middle" fill="#0d0d0d">${esc(lbl)}</text><text x="${x+w/2}" y="${y+h/2+fs}" font-size="${fs*0.92}" text-anchor="middle" fill="#0d0d0d" fill-opacity=".75">${esc(dim)}</text>`;
+    else if(h>=14&&okD)g+=`<text x="${x+w/2}" y="${y+h/2+fs*0.35}" font-size="${fs}" text-anchor="middle" fill="#0d0d0d">${esc(dim)}</text>`;
+    else if(h>w&&w>=13&&h>=dim.length*Math.min(12,w-3)*0.56+6){
+      const vf=Math.max(9,Math.min(12,(w-4)/2.3)),cx=x+w/2,cy2=y+h/2,two=w>=2*vf+6&&h>=lbl.length*vf*0.6+6;
+      g+=`<g transform="rotate(-90 ${cx} ${cy2})">`+(two?`<text x="${cx}" y="${cy2-2}" font-size="${vf}" text-anchor="middle" fill="#0d0d0d">${esc(lbl)}</text><text x="${cx}" y="${cy2+vf}" font-size="${vf*0.92}" text-anchor="middle" fill="#0d0d0d" fill-opacity=".75">${esc(dim)}</text>`:`<text x="${cx}" y="${cy2+Math.min(12,w-3)*0.35}" font-size="${Math.max(9,Math.min(12,w-3))}" text-anchor="middle" fill="#0d0d0d">${esc(dim)}</text>`)+'</g>';
+    }
+    else if(h>=14&&okN)g+=`<text x="${x+w/2}" y="${y+h/2+fs*0.35}" font-size="${fs}" text-anchor="middle" fill="#0d0d0d">${esc(lbl)}</text>`;
+    g+='</g>';
+  }
+  // línea de corte de la compra
+  if(Lbuy>0){
+    g+=`<line x1="${x0-8}" y1="${Y(Lbuy)}" x2="${x1+8}" y2="${Y(Lbuy)}" stroke="#d1283d" stroke-width="2" stroke-dasharray="7 4"/>`;
+    g+=`<text x="${(x0+x1)/2}" y="${Y(Lbuy)+17}" font-size="12" font-weight="600" text-anchor="middle" fill="#d1283d" stroke="var(--bg)" stroke-width="5" paint-order="stroke">corte de compra: ${esc(fmt(Lbuy/100,2))} m (${esc(fmt(Lbuy,1))} cm)</text>`;
+  }
+  box.innerHTML=`<svg width="${Wd}" height="${Hd}" viewBox="0 0 ${Wd} ${Hd}" role="img" aria-label="Bosquejo del rollo de tela con el despiece propuesto" style="display:block;color:var(--ink)">${g}</svg>`;
+}
+
+
+/* ---------- Ayudas ---------- */
+const TIPS={
+ W:'Ancho total de la tela, de orillo a orillo, como lo indica el almacén o la etiqueta del rollo. Puedes escribirlo en metros o en centímetros.',
+ orillo:'Franja de cada borde del rollo que no sirve para cortar (borde tejido más duro, perforaciones o letras impresas). Se descuenta en ambos lados del ancho.',
+ seam:'Margen que se suma a cada lado de cada pieza para poder coserla. Ej.: una pieza de 10 × 30 cm con 1 cm se corta de 12 × 32 cm. Déjalo en 0 si tus medidas ya lo incluyen.',
+ gap:'Espacio libre entre piezas vecinas para el paso de la tijera o la cortadora. Con 0 las piezas quedan pegadas, compartiendo la línea de corte.',
+ step:'La tela se vende por fracciones de metro. El largo calculado se redondea hacia arriba al múltiplo elegido para que no te quedes corta.',
+ rot:'Permite girar las piezas 90° para aprovechar mejor el ancho. Desactívalo si la tela tiene hilo, estampado direccional o pelo (terciopelo, pana, peluche), porque la pieza rotada se vería distinta.',
+ pieces:'Cada fila es un tipo de pieza; su color la identifica en el dibujo.\n• Nombre: puedes cambiarlo escribiendo sobre él (ej. Espaldar, Cojín).\n• Ancho ↔: medida en cm de orillo a orillo (horizontal en el dibujo).\n• Largo ↕: medida en cm en el sentido en que se desenrolla la tela, siguiendo el hilo.\n• Cantidad: cuántas piezas iguales necesitas.\n• Hilo fijo: esa pieza nunca se rota, aunque la rotación esté permitida.',
+ a:'Medida en cm de la pieza en la dirección de orillo a orillo (horizontal en el dibujo).',
+ b:'Medida en cm de la pieza en el sentido en que se desenrolla la tela, es decir, siguiendo el hilo (vertical en el dibujo).',
+ q:'Cuántas piezas iguales de este tipo necesitas cortar.',
+ fix:'Esta pieza nunca se rota, aunque la rotación esté permitida. Úsalo para piezas que deben seguir el hilo o el estampado.',
+ buy:'Largo de rollo que debes pedir en el almacén, ya redondeado. Equivale al ancho completo del rollo por este largo.'
+};
+const tip=$('tip');let tipOn=null;
+function showTip(b){tipOn=b;b.setAttribute('aria-expanded','true');tip.textContent=TIPS[b.dataset.t]||'';tip.classList.add('on');
+  const r=b.getBoundingClientRect(),tw=tip.offsetWidth,th=tip.offsetHeight;
+  let x=r.left+r.width/2-tw/2;x=Math.max(12,Math.min(x,innerWidth-tw-12));
+  let y=r.top-th-8;if(y<8)y=r.bottom+8;tip.style.left=x+'px';tip.style.top=y+'px'}
+function hideTip(){if(tipOn)tipOn.setAttribute('aria-expanded','false');tipOn=null;tip.classList.remove('on')}
+document.addEventListener('pointerover',e=>{const b=e.target.closest('.q');if(b&&e.pointerType==='mouse')showTip(b)});
+document.addEventListener('pointerout',e=>{const b=e.target.closest('.q');if(b&&e.pointerType==='mouse'&&!b.contains(e.relatedTarget))hideTip()});
+document.addEventListener('focusin',e=>{const b=e.target.closest('.q');b?showTip(b):hideTip()});
+document.addEventListener('click',e=>{const b=e.target.closest('.q');if(b){e.preventDefault();tipOn===b&&e.detail?hideTip():showTip(b)}else hideTip()},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hideTip()});
+addEventListener('scroll',hideTip,true);
+/* ---------- Eventos ---------- */
+['W','orillo','seam','gap'].forEach(k=>$(k).addEventListener('input',e=>{S[k]=e.target.value;schedule()}));
+$('unit').addEventListener('change',e=>{const u=e.target.value;if(u===S.unit)return;const v=num(S.W);if(v>0)S.W=String(+(u==='cm'?v*100:v/100).toFixed(4));S.unit=u;$('W').value=S.W;schedule()});
+$('rot').addEventListener('change',e=>{S.rot=e.target.checked;schedule()});
+$('step').addEventListener('change',e=>{S.step=e.target.value;schedule()});
+$('plist').addEventListener('input',e=>{const row=e.target.closest('.pc'),k=e.target.dataset.k;if(!row||!k)return;S.pieces[+row.dataset.i][k]=k==='fix'?e.target.checked:e.target.value;schedule()});
+$('plist').addEventListener('change',e=>{if(e.target.dataset.k==='fix'){S.pieces[+e.target.closest('.pc').dataset.i].fix=e.target.checked;schedule()}});
+$('plist').addEventListener('click',e=>{const b=e.target.closest('.del');if(!b)return;S.pieces.splice(+b.closest('.pc').dataset.i,1);renderList();schedule()});
+$('add').addEventListener('click',()=>{S.pieces.push({name:'Pieza '+String.fromCharCode(65+S.pieces.length%26),a:'',b:'',q:1,fix:false});renderList();const r=$('plist').lastElementChild;r&&r.querySelector('[data-k=a]').focus()});
+$('ex').addEventListener('click',()=>{S=JSON.parse(JSON.stringify(EX));syncTop();renderList();compute()});
+let rw,lastW=0;const ro=new ResizeObserver(()=>{const w=$('sk').clientWidth;if(Math.abs(w-lastW)<2)return;lastW=w;clearTimeout(rw);rw=setTimeout(compute,150)});ro.observe($('sk'));
+
+function start(d){
+  let st=d&&d.pieces?d:null;
+  if(!st){try{st=JSON.parse(localStorage.getItem('despiece-tela')||'null')}catch(e){}}
+  S=st&&Array.isArray(st.pieces)?st:JSON.parse(JSON.stringify(EX));
+  syncTop();renderList();compute();
+}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

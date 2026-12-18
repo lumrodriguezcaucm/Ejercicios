@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calculadora de pintura del apartamento</title>
+<meta name="claude:search" content="Calculadora interactiva de pintura sobre el plano de un apartamento. Se elige un color y se toca cada muro para asignarlo; la página suma los metros cuadrados y estima galones, cuñetes y cuartos por color y tipo de pintura. Parecida a un configurador de colores o a un estimador de pintura.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eef0ee);--mut:light-dark(#5d6670,#9aa3ab);--line:light-dark(#dfe3e6,#2a3238);--card:light-dark(#f6f4ef,#171d22);--floor:light-dark(#f3eee4,#1d242a);--acc:#ffd84a;--verde:#2F4A3A}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;margin:0}
+button,select,input{font:inherit;color:inherit}
+button:focus-visible,select:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid #3b82f6;outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<nav id="hubnav" style="display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;justify-content:space-between;max-width:1240px;margin:0 auto;padding:10px clamp(16px,3vw,32px);font:500 14px/1.4 system-ui,sans-serif;border-bottom:1px solid rgba(127,127,127,.3)"><a href="../" style="color:inherit;text-decoration:none;min-height:32px;display:inline-flex;align-items:center">← Todas las herramientas</a><a href="../tela/" style="color:inherit;min-height:32px;display:inline-flex;align-items:center">Ir a Despiece de tela →</a></nav>
+
+<style>
+header{background:var(--verde);color:#f3ecdf;padding:26px 0 22px}
+header h1{font-size:clamp(30px,5vw,46px);font-weight:800}
+header p{margin:8px 0 0;max-width:62ch;opacity:.88}
+.tot{display:flex;flex-wrap:wrap;gap:10px 26px;margin-top:16px}
+.tot div{font-size:14px;opacity:.9}.tot b{display:block;font-size:28px;line-height:1.1;opacity:1}
+</style>
+<header><div class="wrap">
+<h1>¿Cuánta pintura necesito?</h1>
+<p>Elige un color y toca los muros en el plano, o cámbialos en la lista de abajo. La compra se recalcula al instante.</p>
+<div class="tot" id="tot"></div>
+</div></header>
+
+<style>
+.main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px;padding-top:20px;padding-bottom:20px}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}}
+.brush{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center}
+.brush span{font-size:14px;color:var(--mut);margin-right:4px}
+.sw{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px 6px 8px;border:2px solid var(--line);border-radius:999px;background:var(--bg);cursor:pointer;font-size:15px;font-weight:600}
+.sw i{width:26px;height:26px;border-radius:50%;border:1px solid #0003;flex:none}
+.sw[aria-pressed=true]{border-color:var(--ink);background:var(--card)}
+.plan{background:var(--card);border-radius:14px;padding:10px}
+.plan svg{width:100%;height:auto;display:block}
+.plan .w{cursor:pointer;stroke-linecap:butt}
+.plan .w:hover{filter:brightness(1.25)}
+.plan .hit{stroke:transparent;stroke-width:26;cursor:pointer}
+.plan text{font:700 21px Manrope,sans-serif;fill:var(--mut)}
+.plan .ceil{cursor:pointer}
+.hint{font-size:13px;color:var(--mut);margin:8px 2px 0}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn{min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600;font-size:15px}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+</style>
+<div class="wrap main">
+<section>
+<div class="brush" id="brush" role="group" aria-label="Color para pintar"><span>Pincel:</span></div>
+<div class="plan"><svg id="svg" viewBox="-150 -40 1010 960" role="img" aria-label="Plano del apartamento con los muros coloreados"></svg></div>
+<p class="hint">Cada muro se dibuja por su cara interior; los tramos punteados de las oficinas son el muro sobre la puerta. Los recuadros de techo del balcón y de la zona de ropas también se pueden tocar.</p>
+<div class="presets">
+<button class="btn" id="pA">Opción A · muro norte en lino</button>
+<button class="btn" id="pB">Opción B · muro norte en verde</button>
+<button class="btn" id="pL">Todo en lino</button>
+</div>
+</section>
+
+<style>
+aside h2{font-size:24px;margin-bottom:10px}
+.cfg{display:grid;gap:12px;background:var(--card);border-radius:14px;padding:14px;margin-bottom:16px}
+.cfg label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.cfg input[type=range]{width:100%;accent-color:var(--verde);min-height:32px}
+.cfg .row{display:flex;gap:10px;align-items:center;font-weight:600;font-size:14px;min-height:44px}
+.cfg .row input{width:22px;height:22px;accent-color:var(--verde)}
+.cfg small{font-weight:400;color:var(--mut);font-size:13px}.cfg a{color:inherit}.spec{display:grid;gap:8px}.spec div{display:grid;font-size:14px}.spec span{color:var(--mut);font-size:13px}.prices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end}.prices b{grid-column:1/-1;font-size:14px}.prices label{font-size:13px;font-weight:600;display:grid;gap:2px}.prices input{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:4px 8px;font-size:16px;width:100%}.cost{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:14px;border-radius:12px;background:var(--acc);color:#101418}.cost b{font-size:26px}.cost small{display:block;font-size:13px}
+.buy{display:grid;gap:10px;margin-bottom:10px}
+.item{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:12px}
+.item i{width:30px;height:30px;border-radius:8px;border:1px solid #0003;grid-row:span 2}
+.item b{font-size:16px}
+.item .q{font-size:20px;font-weight:800;text-align:end;grid-row:span 2}
+.item small{color:var(--mut);font-size:13px}
+.empty{color:var(--mut);font-size:15px}
+.copy{margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.copy span{font-size:13px;color:var(--mut)}
+</style>
+<aside>
+<h2>Lista de compra</h2>
+<div class="cfg">
+<div class="spec">
+<div><b>Interior</b><span>25 m² por galón por mano · galón y cuñete de 5 gal · <a href="https://www.homecenter.com.co/homecenter-co/product/324328/pintura-para-interior-super-lavable-deluxe-blanco-kolor-1-galon/324328/">Kolor Super Lavable</a></span></div>
+<div><b>Baños y cocinas</b><span>20 m² por galón por mano · cuarto y galón · <a href="https://www.homecenter.com.co/homecenter-co/product/358559/pintura-kolor-banos-y-cocinas-blanco-1-galon/358558/">Kolor Baños y Cocinas</a></span></div>
+<div><b>Exteriores</b><span>25 m² por galón por mano · solo galón · <a href="https://www.homecenter.com.co/homecenter-co/product/324331/pintura-para-exterior-fachadas-deluxe-blanco-kolor-1-galon/324331/">Kolor Exterior Fachadas</a></span></div>
+<small>Datos de las fichas de producto de Homecenter. Se calculan 2 manos.</small>
+<div class="prices"><b>Precio por galón (COP)</b>
+<label for="p-int">Interior<input id="p-int" type="number" inputmode="numeric" min="0" step="100"></label>
+<label for="p-bano">Baños<input id="p-bano" type="number" inputmode="numeric" min="0" step="100"></label>
+<label for="p-ext">Exteriores<input id="p-ext" type="number" inputmode="numeric" min="0" step="100"></label>
+</div>
+</div>
+<label class="row"><input type="checkbox" id="tercera" checked> Tercera mano en tonos oscuros (verde y terracota)</label>
+<label class="row"><input type="checkbox" id="margen"> Sumar 10 % de reserva</label>
+</div>
+<div class="buy" id="buy"></div>
+<div class="cost" id="cost"></div>
+<div class="copy"><button class="btn pri" id="cp">Copiar lista</button><span id="cpmsg" aria-live="polite"></span></div>
+</aside>
+</div>
+
+<style>
+.lst{padding-bottom:40px}
+.lst h2{font-size:28px;margin:10px 0 14px}
+.rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}
+.room{border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.room h3{font-size:18px;display:flex;justify-content:space-between;gap:8px;margin-bottom:6px}
+.room h3 small{font-weight:600;color:var(--mut);font-size:14px}
+.wl{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
+.wl em{font-style:normal;color:var(--mut);font-size:13px}
+.wl select{min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:4px 8px;font-size:16px}
+.wl .a{font-variant-numeric:tabular-nums;color:var(--mut)}
+</style>
+<section class="wrap lst">
+<h2>Muros por espacio</h2>
+<div class="rooms" id="rooms"></div>
+<p class="hint">Áreas netas en m², tomadas del documento Plano del apartamento: descuentan puertas, ventanas, armarios, alacenas y el enchape. Baño y balcón usan pintura resistente al agua y se compran aparte.</p>
+</section>
+
+<script>
+{
+const C={
+ verde:{n:'Verde bosque',hex:'#2F4A3A',dark:1},
+ lino:{n:'Lino cálido',hex:'#D8C6A4',dark:0},
+ terra:{n:'Terracota',hex:'#B4634A',dark:1},
+ blanco:{n:'Blanco',hex:'#FFFFFF',dark:0},
+ no:{n:'Sin pintar',hex:'transparent',dark:0}
+};
+const P={int:'Pintura interior',bano:'Pintura para baños y cocinas (resistente al agua)',ext:'Pintura para exteriores (resistente al agua)'};
+const U={int:[20,4],bano:[4,1],ext:[4]}; // presentaciones en cuartos de galón: cuñete 5 gal, galón, cuarto
+// id, espacio, muro, m², color por defecto, producto, segmentos [x0,y0,x1,y1], hacia dentro [dx,dy] | ceil:[x0,y0,x1,y1]
+const W=[
+['SC-N','Sala-comedor','Muro norte, puerta negra',20.26,'lino','int',[[0,0,300,0],[390,0,730,0]],[0,1]],
+['SC-O','Sala-comedor','Muro oeste, franja sobre el ventanal',1.08,'verde','int',[[0,0,0,270]],[1,0]],
+['SC-E','Sala-comedor','Muro este, ventana del comedor',4.83,'verde','int',[[730,0,730,270]],[-1,0]],
+['SC-S','Sala-comedor','Muro sur, corredor y cocina',18.31,'lino','int',[[0,270,320,270],[420,270,550,270],[620,270,730,270]],[0,-1]],
+['BA-N','Balcón','Muro norte',3.12,'verde','ext',[[-120,0,0,0]],[0,1]],
+['BA-T','Balcón','Techo',3.6,'verde','ext',null,null,[[-120,0,0,300]]],
+['CO-O','Corredor','Muro oeste, menos 2 puertas',10.73,'lino','int',[[320,270,320,516],[320,591,320,617]],[1,0]],
+['CO-E','Corredor','Muro este, menos 2 puertas',10.76,'lino','int',[[418,270,418,520],[418,590,418,617]],[-1,0]],
+['CO-F','Corredor','Muro del fondo, el del espejo',3.25,'verde','int',[[320,697,418,697]],[0,-1]],
+['CC-A','Cocina','Sobre las alacenas (oeste)',2.09,'lino','int',[[422,270,422,436]],[1,0]],
+['CC-N','Cocina','Muro norte, menos puerta',4.42,'lino','int',[[422,270,620,270]],[0,1]],
+['CC-S','Cocina','Muro sur, detrás de la nevera',5.96,'verde','int',[[422,436,620,436]],[0,-1]],
+['CC-D','Cocina','Descuelgue hacia ropas',1.01,'lino','int',[[620,270,620,436]],[-1,0]],
+['ZR-N','Zona de ropas','Muro norte, menos ventana',3.67,'lino','int',[[620,270,830,270]],[0,1]],
+['ZR-E','Zona de ropas','Muro este, con el nicho',7.53,'verde','int',[[830,270,830,617]],[-1,0]],
+['ZR-D','Zona de ropas','Divisorio junto a la nevera',2.73,'lino','int',[[620,436,620,562]],[1,0]],
+['ZR-U','Zona de ropas','Muro de la ducha',2.39,'lino','int',[[620,562,730,562]],[0,-1]],
+['ZR-W','Zona de ropas','Nicho, muro oeste',1.19,'lino','int',[[730,562,730,617]],[1,0]],
+['ZR-S','Zona de ropas','Nicho, muro sur, menos ventana',1.28,'lino','int',[[730,617,830,617]],[0,-1]],
+['ZR-T','Zona de ropas','Techo plano, incluido el nicho',6.68,'blanco','int',null,null,[[620,270,830,562],[730,562,830,617]]],
+['HP-N','Habitación principal','Cabecero (muro norte)',9.34,'verde','int',[[0,270,320,270]],[0,1]],
+['HP-O','Habitación principal','Fachada oeste, menos ventana',7.53,'lino','int',[[0,270,0,617]],[1,0]],
+['HP-E','Habitación principal','Muro del corredor, menos puerta',9.78,'lino','int',[[320,270,320,516],[320,591,320,617]],[-1,0]],
+['HP-S','Habitación principal','Muro sur, opuesto al cabecero',9.34,'lino','int',[[0,617,320,617]],[0,-1]],
+['BN-O','Baño','Muro oeste, sobre el enchape',2.30,'verde','bano',[[418,436,418,520],[418,590,418,617]],[1,0]],
+['BN-N','Baño','Muro norte, sobre el enchape',2.10,'verde','bano',[[418,436,620,436]],[0,1]],
+['BN-E','Baño','Muro este, sobre el enchape',1.02,'verde','bano',[[620,436,620,562]],[-1,0]],
+['BN-S','Baño','Muro sur con la ducha, sobre el enchape',2.89,'verde','bano',[[418,617,730,617]],[0,-1]],
+['BN-U','Baño','Ducha, muro norte',0.79,'verde','bano',[[620,562,730,562]],[0,1]],
+['BN-X','Baño','Ducha, muro este',0.35,'verde','bano',[[730,562,730,617]],[-1,0]],
+['OF-O','Oficina de ella','Fachada oeste, menos ventana',5.66,'verde','int',[[0,617,0,892]],[1,0]],
+['OF-S','Oficina de ella','Muro sur, escritorio',10.17,'verde','int',[[0,892,369,892]],[0,-1]],
+['OF-N','Oficina de ella','Muro norte',9.34,'lino','int',[[0,617,320,617]],[0,1]],
+['OF-C','Oficina de ella','Tramo junto al corredor',0.95,'lino','int',[[320,617,320,697]],[-1,0]],
+['OF-M','Oficina de ella','Cara trasera del espejo',1.63,'lino','int',[[320,697,369,697]],[0,1]],
+['OF-A','Oficina de ella','Muro de los armarios (franja)',2.05,'lino','int',[[369,697,369,892]],[-1,0]],
+['OM-E','Oficina de él','Fachada este, menos ventana',5.66,'verde','int',[[730,617,730,892]],[-1,0]],
+['OM-S','Oficina de él','Muro sur, cuadros',9.93,'verde','int',[[369,892,730,892]],[0,-1]],
+['OM-N','Oficina de él','Muro norte',9.11,'lino','int',[[418,617,730,617]],[0,1]],
+['OM-C','Oficina de él','Tramo junto al corredor',0.95,'lino','int',[[418,617,418,697]],[1,0]],
+['OM-M','Oficina de él','Cara trasera del espejo',1.63,'lino','int',[[369,697,418,697]],[0,1]],
+['OM-A','Oficina de él','Muro de los armarios (franja)',2.05,'lino','int',[[369,697,369,892]],[1,0]]
+].map(([id,room,name,a,def,prod,segs,inw,ceil])=>({id,room,name,a,def,prod,segs,inw,ceil}));
+const DEF=Object.fromEntries(W.map(w=>[w.id,w.def]));
+const KEY='pintura-apto-v1';
+const RD={int:25,bano:20,ext:25};
+const PD={int:101900,bano:112900,ext:124900};
+let S={col:{...DEF},brush:'verde',r:{...RD},p:{...PD},tercera:true,margen:false};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.col)S={...S,...s,col:{...DEF,...s.col},r:{...RD},p:{...PD,...(s.p||{})}}}catch(e){}
+const $=i=>document.getElementById(i);
+const fmt=(n,d=1)=>n.toLocaleString('es-CO',{minimumFractionDigits:d,maximumFractionDigits:d});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// plano
+const floors=[[0,0,730,270],[320,270,418,697],[422,270,620,436],[620,270,830,562],[730,562,830,617],[0,270,320,617],[418,436,620,617],[620,562,730,617],[0,617,320,697],[0,697,369,892],[418,617,730,697],[369,697,730,892]];
+const labels=[[365,135,'Sala-comedor'],[-60,150,'Balcón'],[521,355,'Cocina'],[725,410,'Ropas'],[160,445,'Habitación'],[519,530,'Baño'],[175,800,'Oficina de ella'],[555,800,'Oficina de él']];
+function plan(){
+ const o=[];
+ floors.forEach(r=>o.push(`<rect x="${r[0]}" y="${r[1]}" width="${r[2]-r[0]}" height="${r[3]-r[1]}" fill="var(--floor)"/>`));
+ W.filter(w=>w.ceil).forEach(w=>{const k=C[S.col[w.id]],m=12,cs=w.ceil,xs=cs.flatMap(c=>[c[0],c[2]]),ys=cs.flatMap(c=>[c[1],c[3]]),d=cs.length>1?`M${cs[0][0]+m} ${cs[0][1]+m}H${cs[0][2]-m}V${cs[1][3]-m}H${cs[1][0]+m}V${cs[0][3]-m}H${cs[0][0]+m}Z`:`M${cs[0][0]+m} ${cs[0][1]+m}H${cs[0][2]-m}V${cs[0][3]-m}H${cs[0][0]+m}Z`;o.push(`<path class="ceil" data-id="${w.id}" d="${d}" stroke-linejoin="round" fill="${k.hex==='transparent'?'none':k.hex}" fill-opacity="${w.id==='ZR-T'?.35:.5}" stroke="var(--mut)" stroke-dasharray="6 5"><title>${esc(w.room+' · '+w.name+' · '+fmt(w.a)+' m² · '+k.n)}</title></path>`)});
+ o.push(`<path d="M-120 0V300H0" fill="none" stroke="var(--mut)" stroke-width="2" stroke-dasharray="6 4"/>`);
+ labels.forEach(([x,y,t])=>o.push(`<text x="${x}" y="${y}" text-anchor="middle">${t}</text>`));
+ W.filter(w=>w.segs).forEach(w=>{const k=C[S.col[w.id]],off=8,[dx,dy]=w.inw,over=/^O[FM]-C$/.test(w.id);
+  w.segs.forEach(s=>{const sh=s[0]===s[2]?[0,6]:[6,0];
+   const x0=s[0]+dx*off+sh[0],y0=s[1]+dy*off+sh[1],x1=s[2]+dx*off-sh[0],y1=s[3]+dy*off-sh[1];
+   const st=k.hex==='transparent'?'stroke="var(--mut)" stroke-dasharray="4 4" stroke-width="3"':(k.hex==='#FFFFFF'?'stroke="#fff" stroke-width="10" ':'stroke="'+k.hex+'" stroke-width="10"');
+   const st2=over?st.replace(/stroke-width="10"/,'stroke-width="10" stroke-dasharray="6 6"'):st;
+   o.push(`<g data-id="${w.id}" tabindex="0" role="button" aria-label="${esc(w.room+', '+w.name+': '+k.n)}"><line class="w" x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" ${st2}/>${k.hex==='#FFFFFF'?`<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="#999" stroke-width="1"/>`:''}<line class="hit" x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}"/><title>${esc(w.room+' · '+w.name+' · '+fmt(w.a)+' m² · '+k.n)}</title></g>`)})});
+ // estructura
+ [[0,0,300,0],[390,0,730,0],[0,270,320,270],[420,270,550,270],[620,270,830,270],[0,0,0,892],[730,0,730,270],[730,617,730,892],[830,270,830,617],[0,892,730,892],[320,270,320,516],[320,591,320,617],[418,270,418,520],[418,590,418,617],[0,617,320,617],[418,617,730,617],[418,436,620,436],[620,436,620,562],[620,562,730,562],[730,562,730,617],[730,617,830,617],[320,697,418,697],[369,697,369,892]].forEach(s=>o.push(`<line x1="${s[0]}" y1="${s[1]}" x2="${s[2]}" y2="${s[3]}" stroke="var(--ink)" stroke-width="2" pointer-events="none"/>`));
+ o.push(`<text x="800" y="-10" text-anchor="middle" style="fill:var(--ink)">N ↑</text>`);
+ $('svg').innerHTML=o.join('');
+}
+function paint(id){S.col[id]=S.brush;render()}
+$('svg').addEventListener('click',e=>{const g=e.target.closest('[data-id]');if(g)paint(g.dataset.id)});
+$('svg').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset.id){e.preventDefault();paint(e.target.dataset.id);requestAnimationFrame(()=>document.querySelector(`[data-id="${e.target.dataset.id}"]`)?.focus())}});
+
+// pincel
+$('brush').insertAdjacentHTML('beforeend',Object.entries(C).map(([k,v])=>`<button class="sw" data-c="${k}" aria-pressed="false"><i style="background:${v.hex==='transparent'?'repeating-linear-gradient(45deg,#ccc 0 4px,transparent 4px 8px)':v.hex}"></i>${v.n}</button>`).join(''));
+$('brush').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){S.brush=b.dataset.c;render()}});
+
+// compra
+function buy(g,prod){ // galones -> {c,g,q} según las presentaciones del producto
+ const u=U[prod],small=u[u.length-1];let n=Math.ceil(g*4/small-1e-9)*small;if(n<=0)return{c:0,g:0,q:0};
+ let c=0,gl=0,q=0;
+ if(u.includes(20)){c=Math.floor(n/20);let r=n%20;if(r>=16){c++;r=0}n=r}
+ if(u.includes(1)){gl=Math.floor(n/4);q=n%4;if(q>=3){gl++;q=0}}else gl=Math.ceil(n/4);
+ return{c,g:gl,q};
+}
+const money=n=>'$'+(Math.round(n/100)*100).toLocaleString('es-CO');
+const txt=b=>[b.c&&`${b.c} cuñete${b.c>1?'s':''}`,b.g&&`${b.g} gal`,b.q&&`${b.q} cuarto${b.q>1?'s':''}`].filter(Boolean).join(' + ')||'—';
+let lines=[];
+function calc(){
+ const grp={};let tot=0,totC={};
+ W.forEach(w=>{const c=S.col[w.id];if(c==='no')return;const k=w.prod+'|'+c;(grp[k]=grp[k]||{prod:w.prod,c,a:0,n:0});grp[k].a+=w.a;grp[k].n++;tot+=w.a;totC[c]=(totC[c]||0)+w.a});
+ const order=['int','bano','ext'];
+ lines=Object.values(grp).sort((a,b)=>order.indexOf(a.prod)-order.indexOf(b.prod)||b.a-a.a).map(g=>{
+  const manos=(S.tercera&&C[g.c].dark)?3:2;let gal=g.a*manos/S.r[g.prod];if(S.margen)gal*=1.1;
+  const b=buy(gal,g.prod);return{...g,gal,b,manos,cost:(b.c*5+b.g+b.q/4)*(S.p[g.prod]||0)}});
+ $('buy').innerHTML=lines.length?lines.map(l=>`<div class="item"><i style="background:${C[l.c].hex}"></i><b>${C[l.c].n}</b><span class="q">${txt(l.b)}</span><small>${money(l.cost)} · ${P[l.prod]} · ${fmt(l.a)} m² · ${fmt(l.gal,2)} gal${l.manos>2?' con 3 manos':' con 2 manos'}</small></div>`).join(''):'<p class="empty">No hay muros asignados.</p>';
+ const cost=lines.reduce((a,l)=>a+l.cost,0);
+ $('cost').innerHTML=lines.length?`<span>Costo estimado<small>Cuñete = 5 galones y cuarto = ¼ de galón, al precio del galón</small></span><b>${money(cost)}</b>`:'';
+ $('tot').innerHTML=`<div><b>${money(cost)}</b>costo estimado</div><div><b>${fmt(tot,0)} m²</b>para pintar</div>`+Object.entries(totC).sort((a,b)=>b[1]-a[1]).map(([c,a])=>`<div><b>${fmt(a,0)} m²</b>${C[c].n.toLowerCase()}</div>`).join('');
+}
+
+// lista
+const rooms=[...new Set(W.map(w=>w.room))];
+function list(){
+ $('rooms').innerHTML=rooms.map(r=>{const ws=W.filter(w=>w.room===r);const a=ws.reduce((s,w)=>s+w.a,0);
+  return `<div class="room"><h3>${esc(r)}<small>${fmt(a)} m²</small></h3>${ws.map(w=>`<div class="wl"><span>${esc(w.name)}${w.prod!=='int'?'<br><em>resistente al agua</em>':''}</span><span class="a">${fmt(w.a)}</span><select id="s-${w.id}" data-w="${w.id}" aria-label="${esc(r+', '+w.name)}">${Object.entries(C).map(([k,v])=>`<option value="${k}"${S.col[w.id]===k?' selected':''}>${v.n}</option>`).join('')}</select></div>`).join('')}</div>`}).join('');
+}
+$('rooms').addEventListener('change',e=>{const s=e.target.closest('select');if(s){S.col[s.dataset.w]=s.value;render(false)}});
+
+function render(rebuild=true){
+ for(const k in PD)if(document.activeElement!==$('p-'+k))$('p-'+k).value=S.p[k];
+ document.querySelectorAll('.sw').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===S.brush));
+$('tercera').checked=S.tercera;$('margen').checked=S.margen;
+ plan();calc();
+ if(rebuild)list();else W.forEach(w=>{const s=$('s-'+w.id);if(s)s.value=S.col[w.id]});
+ try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+ window.claude?.hot?.snapshot?.(()=>S);
+}
+
+for(const k in PD)$('p-'+k).addEventListener('input',e=>{S.p[k]=Math.max(0,+e.target.value||0);render(false)});
+$('tercera').addEventListener('change',e=>{S.tercera=e.target.checked;render(false)});
+$('margen').addEventListener('change',e=>{S.margen=e.target.checked;render(false)});
+$('pA').onclick=()=>{S.col={...DEF};render()};
+$('pB').onclick=()=>{S.col={...DEF,'SC-N':'verde'};render()};
+$('pL').onclick=()=>{S.col=Object.fromEntries(W.map(w=>[w.id,w.id==='ZR-T'?'blanco':'lino']));render()};
+$('cp').onclick=async()=>{
+ const t='Lista de compra de pintura\n'+lines.map(l=>`- ${C[l.c].n}, ${P[l.prod].toLowerCase()}: ${txt(l.b)} (${fmt(l.a)} m², ${money(l.cost)})`).join('\n')+`\nCosto estimado: ${money(lines.reduce((a,l)=>a+l.cost,0))}`+`\nRendimiento por mano: interior ${S.r.int}, baños ${S.r.bano}, exteriores ${S.r.ext} m²/gal; 2 manos${S.tercera?', 3 en tonos oscuros':''}${S.margen?'; 10 % de reserva':''}.`;
+ try{await navigator.clipboard.writeText(t);$('cpmsg').textContent='Copiada.'}catch(e){$('cpmsg').textContent='No se pudo copiar.'}
+};
+addEventListener('claude:export',e=>e.detail.setRows('#rooms',W.map(w=>({Espacio:w.room,Muro:w.name,'m²':fmt(w.a),Color:C[S.col[w.id]].n}))));
+const start=d=>{if(d&&d.col)S={...S,...d,col:{...DEF,...d.col},r:{...RD},p:{...PD,...(d.p||{})}};render()};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
