@@ -20,8 +20,6 @@ button:focus-visible,select:focus-visible,input:focus-visible,[tabindex]:focus-v
 </style>
 </head>
 <body>
-<nav id="hubnav" style="display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;justify-content:space-between;max-width:1240px;margin:0 auto;padding:10px clamp(16px,3vw,32px);font:500 14px/1.4 system-ui,sans-serif;border-bottom:1px solid rgba(127,127,127,.3)"><a href="../" style="color:inherit;text-decoration:none;min-height:32px;display:inline-flex;align-items:center">← Todas las herramientas</a><a href="../tela/" style="color:inherit;min-height:32px;display:inline-flex;align-items:center">Ir a Despiece de tela →</a></nav>
-
 <style>
 header{background:var(--verde);color:#f3ecdf;padding:26px 0 22px}
 header h1{font-size:clamp(30px,5vw,46px);font-weight:800}
@@ -74,7 +72,7 @@ aside h2{font-size:24px;margin-bottom:10px}
 .cfg input[type=range]{width:100%;accent-color:var(--verde);min-height:32px}
 .cfg .row{display:flex;gap:10px;align-items:center;font-weight:600;font-size:14px;min-height:44px}
 .cfg .row input{width:22px;height:22px;accent-color:var(--verde)}
-.cfg small{font-weight:400;color:var(--mut);font-size:13px}.cfg a{color:inherit}.spec{display:grid;gap:8px}.spec div{display:grid;font-size:14px}.spec span{color:var(--mut);font-size:13px}.prices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end}.prices b{grid-column:1/-1;font-size:14px}.prices label{font-size:13px;font-weight:600;display:grid;gap:2px}.prices input{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:4px 8px;font-size:16px;width:100%}.cost{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:14px;border-radius:12px;background:var(--acc);color:#101418}.cost b{font-size:26px}.cost small{display:block;font-size:13px}
+.cfg small{font-weight:400;color:var(--mut);font-size:13px}.cfg a{color:inherit}.spec{display:grid;gap:8px}.spec div{display:grid;font-size:14px}.spec span{color:var(--mut);font-size:13px}.lead{margin:0;font-size:14px;font-weight:600}.prod{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;align-items:end}.prod b{grid-column:1/-1;font-size:14px}.prod a{color:inherit}.prod label{font-size:12px;font-weight:600;display:grid;gap:2px;color:var(--mut)}.prod input{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:4px 6px;font-size:16px;width:100%;color:var(--ink)}@media(max-width:420px){.prod{grid-template-columns:repeat(2,minmax(0,1fr))}}.prices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end}.prices b{grid-column:1/-1;font-size:14px}.prices label{font-size:13px;font-weight:600;display:grid;gap:2px}.prices input{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:4px 8px;font-size:16px;width:100%}.cost{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 10px;padding:14px;border-radius:12px;background:var(--acc);color:#101418}.cost b{font-size:26px}.cost small{display:block;font-size:13px}
 .buy{display:grid;gap:10px;margin-bottom:10px}
 .item{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:12px}
 .item i{width:30px;height:30px;border-radius:8px;border:1px solid #0003;grid-row:span 2}
@@ -89,15 +87,24 @@ aside h2{font-size:24px;margin-bottom:10px}
 <h2>Lista de compra</h2>
 <div class="cfg">
 <div class="spec">
-<div><b>Interior</b><span>25 m² por galón por mano · galón y cuñete de 5 gal · <a href="https://www.homecenter.com.co/homecenter-co/product/324328/pintura-para-interior-super-lavable-deluxe-blanco-kolor-1-galon/324328/">Kolor Super Lavable</a></span></div>
-<div><b>Baños y cocinas</b><span>20 m² por galón por mano · cuarto y galón · <a href="https://www.homecenter.com.co/homecenter-co/product/358559/pintura-kolor-banos-y-cocinas-blanco-1-galon/358558/">Kolor Baños y Cocinas</a></span></div>
-<div><b>Exteriores</b><span>25 m² por galón por mano · solo galón · <a href="https://www.homecenter.com.co/homecenter-co/product/324331/pintura-para-exterior-fachadas-deluxe-blanco-kolor-1-galon/324331/">Kolor Exterior Fachadas</a></span></div>
-<small>Datos de las fichas de producto de Homecenter. Se calculan 2 manos.</small>
-<div class="prices"><b>Precio por galón (COP)</b>
-<label for="p-int">Interior<input id="p-int" type="number" inputmode="numeric" min="0" step="100"></label>
-<label for="p-bano">Baños<input id="p-bano" type="number" inputmode="numeric" min="0" step="100"></label>
-<label for="p-ext">Exteriores<input id="p-ext" type="number" inputmode="numeric" min="0" step="100"></label>
-</div>
+<p class="lead">Rendimiento por mano y precios por presentación. Deja vacío un precio si esa presentación no se consigue.</p>
+<div class="prod" data-p="int"><b>Interior · <a href="https://www.homecenter.com.co/homecenter-co/product/324328/pintura-para-interior-super-lavable-deluxe-blanco-kolor-1-galon/324328/">Kolor Super Lavable</a></b>
+<label>m²/gal por mano<input id="r-int" type="number" inputmode="decimal" min="1" step="1"></label>
+<label>Cuarto $<input id="pq-int" type="number" inputmode="numeric" min="0" step="100"></label>
+<label>Galón $<input id="pg-int" type="number" inputmode="numeric" min="0" step="100"></label>
+<label>Cuñete $<input id="pc-int" type="number" inputmode="numeric" min="0" step="100"></label></div>
+<div class="prod" data-p="bano"><b>Baños y cocinas · <a href="https://www.homecenter.com.co/homecenter-co/product/358559/pintura-kolor-banos-y-cocinas-blanco-1-galon/358558/">Kolor Baños y Cocinas</a></b>
+<label>m²/gal por mano<input id="r-bano" type="number" inputmode="decimal" min="1" step="1"></label>
+<label>Cuarto $<input id="pq-bano" type="number" inputmode="numeric" min="0" step="100"></label>
+<label>Galón $<input id="pg-bano" type="number" inputmode="numeric" min="0" step="100"></label>
+<label>Cuñete $<input id="pc-bano" type="number" inputmode="numeric" min="0" step="100"></label></div>
+<div class="prod" data-p="ext"><b>Exteriores · <a href="https://www.homecenter.com.co/homecenter-co/product/324331/pintura-para-exterior-fachadas-deluxe-blanco-kolor-1-galon/324331/">Kolor Exterior Fachadas</a></b>
+<label>m²/gal por mano<input id="r-ext" type="number" inputmode="decimal" min="1" step="1"></label>
+<label>Cuarto $<input id="pq-ext" type="number" inputmode="numeric" min="0" step="100"></label>
+<label>Galón $<input id="pg-ext" type="number" inputmode="numeric" min="0" step="100"></label>
+<label>Cuñete $<input id="pc-ext" type="number" inputmode="numeric" min="0" step="100"></label></div>
+<small>Interior: 60 m² por galón por mano, medido en casa (los dos muros verdes actuales, unos 10,5 m² a 3 manos, gastaron como máximo ½ galón; la ficha dice 25). Baños y exteriores: valores de la ficha de Homecenter, sin medición propia. Precios de galón de Homecenter; cuarto = ¼ y cuñete = 5 veces el galón mientras no pongas el precio real.</small>
+<button class="btn" id="rst" type="button">Volver a los valores iniciales</button>
 </div>
 <label class="row"><input type="checkbox" id="tercera" checked> Tercera mano en tonos oscuros (verde y terracota)</label>
 <label class="row"><input type="checkbox" id="margen"> Sumar 10 % de reserva</label>
@@ -136,7 +143,6 @@ const C={
  no:{n:'Sin pintar',hex:'transparent',dark:0}
 };
 const P={int:'Pintura interior',bano:'Pintura para baños y cocinas (resistente al agua)',ext:'Pintura para exteriores (resistente al agua)'};
-const U={int:[20,4],bano:[4,1],ext:[4]}; // presentaciones en cuartos de galón: cuñete 5 gal, galón, cuarto
 // id, espacio, muro, m², color por defecto, producto, segmentos [x0,y0,x1,y1], hacia dentro [dx,dy] | ceil:[x0,y0,x1,y1]
 const W=[
 ['SC-N','Sala-comedor','Muro norte, puerta negra',20.26,'lino','int',[[0,0,300,0],[390,0,730,0]],[0,1]],
@@ -183,11 +189,13 @@ const W=[
 ['OM-A','Oficina de él','Muro de los armarios (franja)',2.05,'lino','int',[[369,697,369,892]],[1,0]]
 ].map(([id,room,name,a,def,prod,segs,inw,ceil])=>({id,room,name,a,def,prod,segs,inw,ceil}));
 const DEF=Object.fromEntries(W.map(w=>[w.id,w.def]));
-const KEY='pintura-apto-v1';
-const RD={int:25,bano:20,ext:25};
-const PD={int:101900,bano:112900,ext:124900};
-let S={col:{...DEF},brush:'verde',r:{...RD},p:{...PD},tercera:true,margen:false};
-try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.col)S={...S,...s,col:{...DEF,...s.col},r:{...RD},p:{...PD,...(s.p||{})}}}catch(e){}
+const KEY='pintura-apto-v2';
+const RD={int:60,bano:20,ext:25};
+const PD={int:{q:25500,g:101900,c:509500},bano:{q:28300,g:112900,c:null},ext:{q:null,g:124900,c:null}};
+const cp=o=>JSON.parse(JSON.stringify(o));
+let S={col:{...DEF},brush:'verde',r:{...RD},p:cp(PD),tercera:true,margen:false};
+const load=s=>{if(!s||!s.col)return;S.col={...DEF,...s.col};if(s.brush)S.brush=s.brush;if('tercera'in s)S.tercera=s.tercera;if('margen'in s)S.margen=s.margen;if(s.r&&s.p&&typeof s.p.int==='object'){S.r={...RD,...s.r};S.p={...cp(PD),...s.p}}};
+try{load(JSON.parse(localStorage.getItem(KEY)||localStorage.getItem('pintura-apto-v1')||'null'))}catch(e){}
 const $=i=>document.getElementById(i);
 const fmt=(n,d=1)=>n.toLocaleString('es-CO',{minimumFractionDigits:d,maximumFractionDigits:d});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -221,12 +229,15 @@ $('brush').insertAdjacentHTML('beforeend',Object.entries(C).map(([k,v])=>`<butto
 $('brush').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){S.brush=b.dataset.c;render()}});
 
 // compra
-function buy(g,prod){ // galones -> {c,g,q} según las presentaciones del producto
- const u=U[prod],small=u[u.length-1];let n=Math.ceil(g*4/small-1e-9)*small;if(n<=0)return{c:0,g:0,q:0};
- let c=0,gl=0,q=0;
- if(u.includes(20)){c=Math.floor(n/20);let r=n%20;if(r>=16){c++;r=0}n=r}
- if(u.includes(1)){gl=Math.floor(n/4);q=n%4;if(q>=3){gl++;q=0}}else gl=Math.ceil(n/4);
- return{c,g:gl,q};
+function buy(g,prod){ // galones -> {c,g,q,cost}: la combinación más barata que cubre lo necesario
+ const n=Math.ceil(g*4-1e-9);if(n<=0)return{c:0,g:0,q:0,cost:0};
+ const p=S.p[prod],ok=k=>p[k]!=null&&p[k]!==''&&p[k]>=0;let best=null;
+ const cmax=ok('c')?Math.ceil(n/20):0;
+ for(let c=0;c<=cmax;c++){const r1=Math.max(0,n-20*c);const gmax=ok('g')?Math.ceil(r1/4):0;
+  for(let gl=0;gl<=gmax;gl++){const r2=Math.max(0,r1-4*gl);if(r2>0&&!ok('q'))continue;const q=r2;
+   const cost=c*(+p.c||0)+gl*(+p.g||0)+q*(+p.q||0),sur=20*c+4*gl+q-n,cnt=c+gl+q;
+   const k=[cost,sur,cnt];if(!best||k[0]<best.k[0]-1e-6||(Math.abs(k[0]-best.k[0])<1e-6&&(k[1]<best.k[1]||(k[1]===best.k[1]&&k[2]<best.k[2]))))best={c,g:gl,q,cost,k}}}
+ return best||{c:0,g:Math.ceil(n/4),q:0,cost:Math.ceil(n/4)*(+p.g||0)};
 }
 const money=n=>'$'+(Math.round(n/100)*100).toLocaleString('es-CO');
 const txt=b=>[b.c&&`${b.c} cuñete${b.c>1?'s':''}`,b.g&&`${b.g} gal`,b.q&&`${b.q} cuarto${b.q>1?'s':''}`].filter(Boolean).join(' + ')||'—';
@@ -237,10 +248,10 @@ function calc(){
  const order=['int','bano','ext'];
  lines=Object.values(grp).sort((a,b)=>order.indexOf(a.prod)-order.indexOf(b.prod)||b.a-a.a).map(g=>{
   const manos=(S.tercera&&C[g.c].dark)?3:2;let gal=g.a*manos/S.r[g.prod];if(S.margen)gal*=1.1;
-  const b=buy(gal,g.prod);return{...g,gal,b,manos,cost:(b.c*5+b.g+b.q/4)*(S.p[g.prod]||0)}});
+  const b=buy(gal,g.prod);return{...g,gal,b,manos,cost:b.cost}});
  $('buy').innerHTML=lines.length?lines.map(l=>`<div class="item"><i style="background:${C[l.c].hex}"></i><b>${C[l.c].n}</b><span class="q">${txt(l.b)}</span><small>${money(l.cost)} · ${P[l.prod]} · ${fmt(l.a)} m² · ${fmt(l.gal,2)} gal${l.manos>2?' con 3 manos':' con 2 manos'}</small></div>`).join(''):'<p class="empty">No hay muros asignados.</p>';
  const cost=lines.reduce((a,l)=>a+l.cost,0);
- $('cost').innerHTML=lines.length?`<span>Costo estimado<small>Cuñete = 5 galones y cuarto = ¼ de galón, al precio del galón</small></span><b>${money(cost)}</b>`:'';
+ $('cost').innerHTML=lines.length?`<span>Costo estimado<small>La combinación más barata de cuartos, galones y cuñetes con los precios de arriba</small></span><b>${money(cost)}</b>`:'';
  $('tot').innerHTML=`<div><b>${money(cost)}</b>costo estimado</div><div><b>${fmt(tot,0)} m²</b>para pintar</div>`+Object.entries(totC).sort((a,b)=>b[1]-a[1]).map(([c,a])=>`<div><b>${fmt(a,0)} m²</b>${C[c].n.toLowerCase()}</div>`).join('');
 }
 
@@ -253,7 +264,7 @@ function list(){
 $('rooms').addEventListener('change',e=>{const s=e.target.closest('select');if(s){S.col[s.dataset.w]=s.value;render(false)}});
 
 function render(rebuild=true){
- for(const k in PD)if(document.activeElement!==$('p-'+k))$('p-'+k).value=S.p[k];
+ for(const k in PD){const set=(id,v)=>{if(document.activeElement!==$(id))$(id).value=v??''};set('r-'+k,S.r[k]);set('pq-'+k,S.p[k].q);set('pg-'+k,S.p[k].g);set('pc-'+k,S.p[k].c)}
  document.querySelectorAll('.sw').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===S.brush));
 $('tercera').checked=S.tercera;$('margen').checked=S.margen;
  plan();calc();
@@ -262,7 +273,11 @@ $('tercera').checked=S.tercera;$('margen').checked=S.margen;
  window.claude?.hot?.snapshot?.(()=>S);
 }
 
-for(const k in PD)$('p-'+k).addEventListener('input',e=>{S.p[k]=Math.max(0,+e.target.value||0);render(false)});
+for(const k in PD){
+ $('r-'+k).addEventListener('input',e=>{const v=+e.target.value;if(v>0){S.r[k]=v;render(false)}});
+ for(const z of['q','g','c'])$('p'+z+'-'+k).addEventListener('input',e=>{const v=e.target.value;S.p[k][z]=v===''?null:Math.max(0,+v);render(false)});
+}
+$('rst').onclick=()=>{S.r={...RD};S.p=cp(PD);render(false)};
 $('tercera').addEventListener('change',e=>{S.tercera=e.target.checked;render(false)});
 $('margen').addEventListener('change',e=>{S.margen=e.target.checked;render(false)});
 $('pA').onclick=()=>{S.col={...DEF};render()};
@@ -273,7 +288,7 @@ $('cp').onclick=async()=>{
  try{await navigator.clipboard.writeText(t);$('cpmsg').textContent='Copiada.'}catch(e){$('cpmsg').textContent='No se pudo copiar.'}
 };
 addEventListener('claude:export',e=>e.detail.setRows('#rooms',W.map(w=>({Espacio:w.room,Muro:w.name,'m²':fmt(w.a),Color:C[S.col[w.id]].n}))));
-const start=d=>{if(d&&d.col)S={...S,...d,col:{...DEF,...d.col},r:{...RD},p:{...PD,...(d.p||{})}};render()};
+const start=d=>{load(d);render()};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
